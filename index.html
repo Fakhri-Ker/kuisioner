@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Kuis Si Onar</title>
+
+<style>
+
+body{
+  margin:0;
+  padding:0;
+  font-family:Arial,sans-serif;
+  background:#e8f5e9;
+  overflow-x:hidden;
+}
+
+.container{
+
+  width:90%;
+  max-width:700px;
+
+  margin:30px auto;
+
+  background:white;
+
+  padding:25px;
+
+  border-radius:20px;
+
+  box-shadow:0 5px 18px rgba(0,0,0,0.2);
+
+  text-align:center;
+
+  animation:fade 0.5s ease;
+}
+
+h1{
+  color:#1b5e20;
+}
+
+p{
+  font-size:18px;
+}
+
+input{
+
+  width:80%;
+
+  padding:12px;
+
+  border-radius:10px;
+
+  border:1px solid #ccc;
+
+  font-size:16px;
+
+  margin-top:15px;
+}
+
+button{
+
+  background:#43a047;
+
+  color:white;
+
+  border:none;
+
+  padding:12px 20px;
+
+  border-radius:10px;
+
+  margin:10px;
+
+  cursor:pointer;
+
+  font-size:16px;
+
+  transition:0.2s;
+}
+
+button:hover{
+
+  background:#2e7d32;
+
+  transform:scale(1.05);
+}
+
+#nyawa{
+
+  color:red;
+
+  font-weight:bold;
+}
+
+.social-box{
+
+  display:flex;
+
+  flex-direction:column;
+
+  gap:15px;
+
+  margin-top:25px;
+}
+
+.social-btn{
+
+  text-decoration:none;
+
+  color:white;
+
+  background:#1b5e20;
+
+  padding:15px;
+
+  border-radius:12px;
+
+  font-size:18px;
+
+  transition:0.2s;
+}
+
+.social-btn:hover{
+
+  transform:scale(1.03);
+
+  background:#2e7d32;
+}
+
+.message-box{
+
+  width:85%;
+
+  max-width:650px;
+
+  height:250px;
+
+  margin:80px auto;
+
+  background:white;
+
+  border-radius:20px;
+
+  box-shadow:0 5px 18px rgba(0,0,0,0.2);
+
+  display:flex;
+
+  justify-content:center;
+
+  align-items:center;
+
+  overflow:hidden;
+
+  position:relative;
+
+  padding:20px;
+}
+
+.message-text{
+
+  position:absolute;
+
+  font-size:24px;
+
+  font-weight:bold;
+
+  color:#1b5e20;
+
+  text-align:center;
+
+  opacity:0;
+}
+
+.from-right{
+  animation:fromRight 3s forwards;
+}
+
+.from-left{
+  animation:fromLeft 3s forwards;
+}
+
+@keyframes fromRight{
+
+  0%{
+    transform:translateX(120%);
+    opacity:0;
+  }
+
+  40%{
+    opacity:1;
+  }
+
+  100%{
+    transform:translateX(0%);
+    opacity:1;
+  }
+}
+
+@keyframes fromLeft{
+
+  0%{
+    transform:translateX(-120%);
+    opacity:0;
+  }
+
+  40%{
+    opacity:1;
+  }
+
+  100%{
+    transform:translateX(0%);
+    opacity:1;
+  }
+}
+
+@keyframes fade{
+
+  from{
+    opacity:0;
+    transform:translateY(10px);
+  }
+
+  to{
+    opacity:1;
+    transform:translateY(0);
+  }
+}
+
+</style>
+</head>
+<body>
+
+<div class="container" id="app">
+
+  <!-- HALAMAN NAMA -->
+
+  <div id="namaPage">
+
+    <h1>Kuis Si Onar 😹</h1>
+
+    <p>
+      Isi nama dulu ges
+    </p>
+
+    <input
+      type="text"
+      id="namaInput"
+      placeholder="Masukkan nama..."
+    >
+
+    <br>
+
+    <button onclick="mulaiGame()">
+      Mulai
+    </button>
+
+  </div>
+
+</div>
+
+<!-- AUDIO -->
+
+<audio id="clickSound" src="click.mp3"></audio>
+
+<audio id="winSound" src="win.mp3"></audio>
+
+<audio id="bgVoice" src="kuisaud.mp3"></audio>
+
+<script>
+
+let nyawa = 3;
+let namaUser = "";
+
+function playSound(id){
+
+  const s = document.getElementById(id);
+
+  if(s){
+
+    s.currentTime = 0;
+
+    s.play().catch(()=>{});
+  }
+}
+
+function mulaiGame(){
+
+  const nama =
+    document
+    .getElementById("namaInput")
+    .value
+    .trim();
+
+  if(nama === ""){
+
+    alert("Isi nama dulu 😭");
+    return;
+  }
+
+  const konfirmasi = confirm(
+    "Pastikan nama sudah benar ya 😹"
+  );
+
+  if(!konfirmasi) return;
+
+  namaUser = nama;
+
+  // KIRIM KE GOOGLE SHEET
+
+  fetch(
+    "https://script.google.com/macros/s/AKfycbz7OFQ-iCV1o58hpMrT705wcMUyGR3VYhz1Mfa4Ht5eU1ISthP7AmqxQGTm38uMh47aiw/exec",
+    {
+
+      method:"POST",
+
+      body:JSON.stringify({
+        nama:namaUser
+      })
+    }
+  ).catch(()=>{});
+
+  tampilGame();
+}
+
+function tampilGame(){
+
+  document.getElementById("app").innerHTML = `
+
+    <h1>Kuis Si Onar 😹</h1>
+
+    <p id="story">
+
+      Halo ${namaUser} 😹<br><br>
+
+      Kancil berada di hutan rahasia.
+      Ada tiga jalan.
+
+    </p>
+
+    <p>
+      Nyawa :
+      <span id="nyawa">${nyawa}</span>
+    </p>
+
+    <div id="options">
+
+      <button onclick="choose('kiri')">
+        Jalan Kiri
+      </button>
+
+      <button onclick="choose('kanan')">
+        Jalan Kanan
+      </button>
+
+      <button onclick="choose('lurus')">
+        Jalan Lurus
+      </button>
+
+    </div>
+
+  `;
+}
+
+function updateNyawa(){
+
+  document.getElementById("nyawa")
+  .textContent = nyawa;
+
+  if(nyawa <= 0){
+
+    document.getElementById("app")
+    .innerHTML = `
+
+      <h1>Game Over 😭</h1>
+
+      <button onclick="location.reload()">
+        Main Lagi
+      </button>
+
+    `;
+  }
+}
+
+function salah(){
+
+  nyawa--;
+
+  document.getElementById("story")
+  .innerHTML =
+  "Jawaban salah 😭";
+
+  updateNyawa();
+}
+
+function menang(){
+
+  playSound("winSound");
+
+  tampilRunningText();
+}
+
+function tampilRunningText(){
+
+  document.getElementById("app").innerHTML = `
+
+    <div class="message-box">
+
+      <div id="msg1"
+      class="message-text">
+        Terimakasih telah mengisi kuis si onar ini,
+      </div>
+
+      <div id="msg2"
+      class="message-text">
+        padahal mah bukan kuis heho (hehe hoho),
+      </div>
+
+      <div id="msg3"
+      class="message-text">
+        ini sekedar membagikan sosmed ajah,
+      </div>
+
+      <div id="msg4"
+      class="message-text">
+        jan lup di follow ges,
+        nanti ku folbek 😹
+      </div>
+
+    </div>
+
+  `;
+
+  playSound("bgVoice");
+
+  // KALIMAT 1
+
+  setTimeout(()=>{
+
+    const el =
+      document.getElementById("msg1");
+
+    el.classList.add("from-right");
+
+    el.style.opacity = "1";
+
+  },500);
+
+  // KALIMAT 2
+
+  setTimeout(()=>{
+
+    document.getElementById("msg1")
+    .style.display = "none";
+
+    const el =
+      document.getElementById("msg2");
+
+    el.classList.add("from-left");
+
+    el.style.opacity = "1";
+
+  },3500);
+
+  // KALIMAT 3
+
+  setTimeout(()=>{
+
+    document.getElementById("msg2")
+    .style.display = "none";
+
+    const el =
+      document.getElementById("msg3");
+
+    el.classList.add("from-right");
+
+    el.style.opacity = "1";
+
+  },6500);
+
+  // KALIMAT 4
+
+  setTimeout(()=>{
+
+    document.getElementById("msg3")
+    .style.display = "none";
+
+    const el =
+      document.getElementById("msg4");
+
+    el.classList.add("from-left");
+
+    el.style.opacity = "1";
+
+  },9500);
+
+  // PINDAH KE SOSMED
+
+  setTimeout(()=>{
+
+    tampilSosmed();
+
+  },14000);
+}
+
+function tampilSosmed(){
+
+  document.getElementById("app")
+  .innerHTML = `
+
+    <h1>Makasih Ges 😹</h1>
+
+    <p>
+      Follow sosmed di bawah yaa
+    </p>
+
+    <div class="social-box">
+
+      <a
+      class="social-btn"
+      href="https://youtube.com/@panzajalah?si=8NM7eBTpFQM3Rf85"
+      target="_blank">
+
+        YouTube
+
+      </a>
+
+      <a
+      class="social-btn"
+      href="https://www.instagram.com/mangeabanj?igsh=eHlpZDRuOWhodjVm"
+      target="_blank">
+
+        Instagram
+
+      </a>
+
+      <a
+      class="social-btn"
+      href="https://www.tiktok.com/@titik_koma.31.5?_r=1&_t=ZS-9697mYjM4hs"
+      target="_blank">
+
+        TikTok
+
+      </a>
+
+    </div>
+
+  `;
+}
+
+function choose(pilihan){
+
+  playSound("clickSound");
+
+  const story =
+    document.getElementById("story");
+
+  const options =
+    document.getElementById("options");
+
+  // PILIHAN AWAL
+
+  if(pilihan === "kiri"){
+
+    story.innerHTML =
+      "Kancil bertemu sungai deras 😭";
+
+    options.innerHTML = `
+
+      <button onclick="choose('jembatan')">
+        Lewat Jembatan
+      </button>
+
+      <button onclick="choose('berenang')">
+        Berenang
+      </button>
+
+    `;
+  }
+
+  else if(pilihan === "kanan"){
+
+    story.innerHTML =
+      "Ada harimau 😭";
+
+    options.innerHTML = `
+
+      <button onclick="choose('sembunyi')">
+        Sembunyi
+      </button>
+
+      <button onclick="choose('lari')">
+        Lari
+      </button>
+
+    `;
+  }
+
+  else if(pilihan === "lurus"){
+
+    story.innerHTML =
+      "Saatnya teka-teki 😹";
+
+    options.innerHTML = `
+
+      <button onclick="choose('teka1')">
+        Apa yang selalu naik?
+      </button>
+
+      <button onclick="choose('teka2')">
+        Aku punya 5 jari?
+      </button>
+
+      <button onclick="choose('teka3')">
+        Aku bisa pecah?
+      </button>
+
+    `;
+  }
+
+  // KIRI
+
+  else if(pilihan === "jembatan"){
+
+    menang();
+  }
+
+  else if(pilihan === "berenang"){
+
+    salah();
+  }
+
+  // KANAN
+
+  else if(pilihan === "sembunyi"){
+
+    menang();
+  }
+
+  else if(pilihan === "lari"){
+
+    salah();
+  }
+
+  // TEKA TEKI
+
+  else if(pilihan === "teka1"){
+
+    const jawab =
+      prompt(
+        "Apa yang selalu naik tapi tidak pernah turun?"
+      );
+
+    if(
+      jawab &&
+      jawab.toLowerCase().includes("usia")
+    ){
+
+      menang();
+
+    }else{
+
+      salah();
+    }
+  }
+
+  else if(pilihan === "teka2"){
+
+    const jawab =
+      prompt(
+        "Aku punya 5 jari tapi bukan tangan?"
+      );
+
+    if(
+      jawab &&
+      jawab.toLowerCase().includes("sarung")
+    ){
+
+      menang();
+
+    }else{
+
+      salah();
+    }
+  }
+
+  else if(pilihan === "teka3"){
+
+    const jawab =
+      prompt(
+        "Aku bisa pecah tapi tidak jatuh?"
+      );
+
+    if(
+      jawab &&
+      jawab.toLowerCase().includes("hati")
+    ){
+
+      menang();
+
+    }else{
+
+      salah();
+    }
+  }
+}
+
+</script>
+
+</body>
+  </html>
